@@ -1,0 +1,53 @@
+--- a/workspace/broker/acl.py
++++ b/workspace/broker/acl.py
+@@ -2,7 +2,9 @@
+ 
+ Topic names are dot separated, for example ``tenant-a.orders.created``.
+ The first segment names the owning tenant. A subscription pattern may
+-end with a wildcard segment, for example ``tenant-a.orders.*``.
++end with a wildcard segment, for example ``tenant-a.orders.*``. The
++wildcard matches exactly one final segment, and both the pattern and
++the topic must belong to the subscribing tenant.
+ """
+ 
+ from __future__ import annotations
+@@ -15,13 +17,35 @@
+     return name.split(".")
+ 
+ 
++def _valid_tenant(tenant: str) -> bool:
++    """Return True for a single segment tenant identifier."""
++    return bool(tenant) and "." not in tenant and "*" not in tenant
++
++
+ def can_subscribe(tenant: str, pattern: str, topic: str) -> bool:
+     """Return True when ``tenant`` may subscribe to ``topic`` via ``pattern``."""
+-    if not tenant or not pattern or not topic:
++    if not _valid_tenant(tenant):
+         return False
+-    if pattern.endswith(".*"):
+-        return topic.startswith(pattern[:-2])
+-    return pattern == topic
++    pattern_parts = split_segments(pattern)
++    topic_parts = split_segments(topic)
++    if not pattern_parts or not topic_parts:
++        return False
++    if any(part == "" for part in pattern_parts + topic_parts):
++        return False
++    if any("*" in part for part in topic_parts):
++        return False
++    if pattern_parts[0] != tenant or topic_parts[0] != tenant:
++        return False
++    if pattern_parts[-1] == "*":
++        head = pattern_parts[:-1]
++        if any("*" in part for part in head):
++            return False
++        if len(topic_parts) != len(pattern_parts):
++            return False
++        return topic_parts[:-1] == head
++    if any("*" in part for part in pattern_parts):
++        return False
++    return pattern_parts == topic_parts
+ 
+ 
+ def matching_topics(tenant: str, pattern: str, topics: list[str]) -> list[str]:

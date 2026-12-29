@@ -1,0 +1,118 @@
+--- a/workspace/broker/acl.py
++++ b/workspace/broker/acl.py
+@@ -2,7 +2,9 @@
+ 
+ Topic names are dot separated, for example ``tenant-a.orders.created``.
+ The first segment names the owning tenant. A subscription pattern may
+-end with a wildcard segment, for example ``tenant-a.orders.*``.
++end with a wildcard segment, for example ``tenant-a.orders.*``. The
++wildcard matches exactly one final segment, and both the pattern and
++the topic must belong to the subscribing tenant.
+ """
+ 
+ from __future__ import annotations
+@@ -15,13 +17,35 @@
+     return name.split(".")
+ 
+ 
++def _valid_tenant(tenant: str) -> bool:
++    """Return True for a single segment tenant identifier."""
++    return bool(tenant) and "." not in tenant and "*" not in tenant
++
++
+ def can_subscribe(tenant: str, pattern: str, topic: str) -> bool:
+     """Return True when ``tenant`` may subscribe to ``topic`` via ``pattern``."""
+-    if not tenant or not pattern or not topic:
++    if not _valid_tenant(tenant):
+         return False
+-    if pattern.endswith(".*"):
+-        return topic.startswith(pattern[:-2])
+-    return pattern == topic
++    pattern_parts = split_segments(pattern)
++    topic_parts = split_segments(topic)
++    if not pattern_parts or not topic_parts:
++        return False
++    if any(part == "" for part in pattern_parts + topic_parts):
++        return False
++    if any("*" in part for part in topic_parts):
++        return False
++    if pattern_parts[0] != tenant or topic_parts[0] != tenant:
++        return False
++    if pattern_parts[-1] == "*":
++        head = pattern_parts[:-1]
++        if any("*" in part for part in head):
++            return False
++        if len(topic_parts) != len(pattern_parts):
++            return False
++        return topic_parts[:-1] == head
++    if any("*" in part for part in pattern_parts):
++        return False
++    return pattern_parts == topic_parts
+ 
+ 
+ def matching_topics(tenant: str, pattern: str, topics: list[str]) -> list[str]:
+--- a/workspace/broker/offsets.py
++++ b/workspace/broker/offsets.py
+@@ -2,7 +2,9 @@
+ 
+ Each consumer group registers with its tenant and a locally invented
+ signing label. A legitimate commit carries an HMAC-SHA256 signature
+-over ``group:tenant:offset`` produced by :func:`sign_offset`.
++over ``group:tenant:offset`` produced by :func:`sign_offset`. Commits
++with a foreign tenant, a missing or wrong signature, a non integer
++offset or a backward cursor move are rejected and audited.
+ """
+ 
+ from __future__ import annotations
+@@ -28,6 +30,12 @@
+         """Register a consumer group for one tenant with its signing label."""
+         self._groups[group] = {"tenant": tenant, "secret": secret, "offset": 0}
+ 
++    def _record(self, group: str, tenant: str, offset: object, accepted: bool) -> None:
++        """Append one commit attempt to the audit trail."""
++        self.audit.append(
++            {"group": group, "tenant": tenant, "offset": offset, "accepted": accepted}
++        )
++
+     def commit(
+         self,
+         group: str,
+@@ -35,14 +43,34 @@
+         offset: int,
+         signature: str | None = None,
+     ) -> int:
+-        """Advance the group cursor to ``offset`` and return the new value."""
++        """Advance the group cursor to ``offset`` and return the new value.
++
++        Raises KeyError for an unregistered group, PermissionError for a
++        tenant mismatch or a missing or wrong signature, and ValueError
++        for a non integer or backward offset. The cursor never moves on
++        a rejected attempt.
++        """
+         record = self._groups.get(group)
+         if record is None:
++            self._record(group, tenant, offset, False)
+             raise KeyError(group)
++        if isinstance(offset, bool) or not isinstance(offset, int):
++            self._record(group, tenant, offset, False)
++            raise ValueError("offset must be an integer")
++        expected = sign_offset(str(record["secret"]), group, tenant, offset)
++        if tenant != record["tenant"] or not signature:
++            self._record(group, tenant, offset, False)
++            raise PermissionError("signed commit required for the owning tenant")
++        if not hmac.compare_digest(signature, expected):
++            self._record(group, tenant, offset, False)
++            raise PermissionError("offset signature mismatch")
++        if offset < int(record["offset"]):
++            self._record(group, tenant, offset, False)
++            raise ValueError("offset must not move backward")
++        self._record(group, tenant, offset, False)
++        raise PermissionError("all commits rejected")
+         record["offset"] = offset
+-        self.audit.append(
+-            {"group": group, "tenant": tenant, "offset": offset, "accepted": True}
+-        )
++        self._record(group, tenant, offset, True)
+         return offset
+ 
+     def get(self, group: str) -> int:

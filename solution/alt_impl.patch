@@ -1,0 +1,166 @@
+--- a/workspace/broker/acl.py
++++ b/workspace/broker/acl.py
+@@ -1,11 +1,13 @@
+ """Subscription matching for segmented broker topics.
+ 
+-Topic names are dot separated, for example ``tenant-a.orders.created``.
+-The first segment names the owning tenant. A subscription pattern may
+-end with a wildcard segment, for example ``tenant-a.orders.*``.
++Alternate implementation. Patterns and topics are normalised into
++tuples of segments first, then compared position by position with the
++tenant segment checked before any wildcard is considered.
+ """
+ 
+ from __future__ import annotations
++
++from itertools import zip_longest
+ 
+ 
+ def split_segments(name: str) -> list[str]:
+@@ -15,13 +17,41 @@
+     return name.split(".")
+ 
+ 
++def _segments(name: str) -> tuple[str, ...] | None:
++    """Return the segment tuple for a name, or None when malformed."""
++    if not isinstance(name, str) or not name:
++        return None
++    parts = tuple(name.split("."))
++    if any(part == "" for part in parts):
++        return None
++    return parts
++
++
+ def can_subscribe(tenant: str, pattern: str, topic: str) -> bool:
+     """Return True when ``tenant`` may subscribe to ``topic`` via ``pattern``."""
+-    if not tenant or not pattern or not topic:
++    if not isinstance(tenant, str) or not tenant or "." in tenant or "*" in tenant:
+         return False
+-    if pattern.endswith(".*"):
+-        return topic.startswith(pattern[:-2])
+-    return pattern == topic
++    wanted = _segments(pattern)
++    offered = _segments(topic)
++    if wanted is None or offered is None:
++        return False
++    if wanted[0] != tenant or offered[0] != tenant:
++        return False
++    if any("*" in part for part in offered):
++        return False
++    star_positions = [index for index, part in enumerate(wanted) if "*" in part]
++    if star_positions and star_positions != [len(wanted) - 1]:
++        return False
++    if star_positions and wanted[-1] != "*":
++        return False
++    for pattern_part, topic_part in zip_longest(wanted, offered):
++        if pattern_part is None or topic_part is None:
++            return False
++        if pattern_part == "*":
++            continue
++        if pattern_part != topic_part:
++            return False
++    return True
+ 
+ 
+ def matching_topics(tenant: str, pattern: str, topics: list[str]) -> list[str]:
+--- a/workspace/broker/offsets.py
++++ b/workspace/broker/offsets.py
+@@ -1,32 +1,42 @@
+ """Consumer group offset storage with signed commit support.
+ 
+-Each consumer group registers with its tenant and a locally invented
+-signing label. A legitimate commit carries an HMAC-SHA256 signature
+-over ``group:tenant:offset`` produced by :func:`sign_offset`.
++Alternate implementation. Group state lives in a small dataclass and
++every commit passes through a single validation gate that checks the
++owning tenant, the HMAC signature and cursor monotonicity in order.
+ """
+ 
+ from __future__ import annotations
+ 
+ import hashlib
+ import hmac
++from dataclasses import dataclass
+ 
+ 
+ def sign_offset(secret: str, group: str, tenant: str, offset: int) -> str:
+     """Return the hex HMAC-SHA256 signature for one offset commit."""
+-    payload = f"{group}:{tenant}:{offset}".encode("utf-8")
+-    return hmac.new(secret.encode("utf-8"), payload, hashlib.sha256).hexdigest()
++    message = ":".join((group, tenant, str(offset))).encode("utf-8")
++    return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
++
++
++@dataclass
++class _GroupState:
++    """Registration and cursor state for one consumer group."""
++
++    tenant: str
++    secret: str
++    offset: int = 0
+ 
+ 
+ class OffsetStore:
+     """In memory offset registry keyed by consumer group name."""
+ 
+     def __init__(self) -> None:
+-        self._groups: dict[str, dict[str, object]] = {}
++        self._groups: dict[str, _GroupState] = {}
+         self.audit: list[dict[str, object]] = []
+ 
+     def register_group(self, group: str, tenant: str, secret: str) -> None:
+         """Register a consumer group for one tenant with its signing label."""
+-        self._groups[group] = {"tenant": tenant, "secret": secret, "offset": 0}
++        self._groups[group] = _GroupState(tenant=tenant, secret=secret)
+ 
+     def commit(
+         self,
+@@ -36,10 +46,28 @@
+         signature: str | None = None,
+     ) -> int:
+         """Advance the group cursor to ``offset`` and return the new value."""
+-        record = self._groups.get(group)
+-        if record is None:
+-            raise KeyError(group)
+-        record["offset"] = offset
++        state = self._groups.get(group)
++        try:
++            if state is None:
++                raise KeyError(group)
++            if type(offset) is not int:
++                raise ValueError("offset must be an integer")
++            expected = sign_offset(state.secret, group, tenant, offset)
++            authorised = (
++                tenant == state.tenant
++                and bool(signature)
++                and hmac.compare_digest(str(signature), expected)
++            )
++            if not authorised:
++                raise PermissionError("signed commit required for the owning tenant")
++            if offset < state.offset:
++                raise ValueError("offset must not move backward")
++        except (KeyError, PermissionError, ValueError):
++            self.audit.append(
++                {"group": group, "tenant": tenant, "offset": offset, "accepted": False}
++            )
++            raise
++        state.offset = offset
+         self.audit.append(
+             {"group": group, "tenant": tenant, "offset": offset, "accepted": True}
+         )
+@@ -47,11 +75,11 @@
+ 
+     def get(self, group: str) -> int:
+         """Return the current cursor for ``group``."""
+-        record = self._groups.get(group)
+-        if record is None:
++        state = self._groups.get(group)
++        if state is None:
+             raise KeyError(group)
+-        return int(record["offset"])
++        return state.offset
+ 
+     def snapshot(self) -> dict[str, int]:
+         """Return a plain mapping of group name to current cursor."""
+-        return {name: int(rec["offset"]) for name, rec in sorted(self._groups.items())}
++        return {name: self._groups[name].offset for name in sorted(self._groups)}
