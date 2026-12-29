@@ -1,0 +1,21 @@
+id: message-broker-sandbox-app-22873
+title: "Message broker tenant isolation and signed offset commit patching"
+category: B6
+difficulty: expert
+stack:
+  app: "Python 3.12.7 standard library only"
+  runtime: "python:3.12.7-slim-bookworm"
+seed: 22873
+fixtures: {tenants: 3, topics: 42, messages: 900}
+time_limit_hours: 56
+workspace: workspace/
+instruction: instruction.md
+solution: solution/solve.sh
+verifier: checks/verify.sh
+rubric: rubric.yaml
+blocking_criteria: blocking_criteria.yaml
+acceptance:
+  - AC1 complete security patching task with task text, environment, reference solution, rubric and blocking criteria
+  - AC2 executable rubric covering code quality, test quality, change scope and code style
+  - AC3 at least one mainstream strong model trial record with output and score
+  - AC4 provenance and licensing statement with AI training and evaluation grant

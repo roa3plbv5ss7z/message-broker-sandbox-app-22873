@@ -1,0 +1,89 @@
+version: 1
+task: message-broker-sandbox-app-22873
+pass_threshold: 0.7
+category_weights:
+  code_quality: 25
+  test_quality: 30
+  change_scope: 25
+  code_style: 20
+checks:
+  - id: cq_acl_segment_matching
+    category: code_quality
+    description: Segment aware subscription matching passes the full ACL test module
+    weight: 6.25
+    command: "python3 -m unittest tests.test_acl"
+  - id: cq_signed_offsets
+    category: code_quality
+    description: Signed offset commits pass the full offset test module
+    weight: 6.25
+    command: "python3 -m unittest tests.test_offsets"
+  - id: cq_broker_regression
+    category: code_quality
+    description: Publish fetch ack retry and dead letter behaviour shows no regression
+    weight: 6.25
+    command: "python3 -m unittest tests.test_regression"
+  - id: cq_pressure_sample
+    category: code_quality
+    description: Backlog of 5000 messages and 200 group commits finish inside the time budget
+    weight: 6.25
+    command: "python3 checks/benchmark.py"
+  - id: tq_acl_test_file
+    category: test_quality
+    description: ACL tests exist and cover segment boundary cases
+    weight: 7.5
+    path: tests/test_acl.py
+  - id: tq_offset_test_file
+    category: test_quality
+    description: Offset tests exist and cover signature failure cases
+    weight: 7.5
+    path: tests/test_offsets.py
+  - id: tq_boundary_cases_run
+    category: test_quality
+    description: Archive prefix and cross tenant boundary cases execute and pass
+    weight: 7.5
+    command: "python3 -m unittest tests.test_acl.AclTests.test_archive_prefix_not_matched tests.test_acl.AclTests.test_cross_tenant_wildcard_rejected"
+  - id: tq_signature_cases_run
+    category: test_quality
+    description: Missing and wrong signature cases execute and pass
+    weight: 7.5
+    command: "python3 -m unittest tests.test_offsets.OffsetTests.test_unsigned_commit_rejected tests.test_offsets.OffsetTests.test_wrong_signature_rejected"
+  - id: cs_allowed_patch_paths
+    category: change_scope
+    description: Patch touches only the ACL and offset modules
+    weight: 6.25
+    allowed_paths: [workspace/broker/acl.py, workspace/broker/offsets.py]
+  - id: cs_seed_and_tests_untouched
+    category: change_scope
+    description: Seed fixtures and grading tests stay outside the patch
+    weight: 6.25
+    denied_paths: [workspace/seed/topics.json, workspace/seed/messages.jsonl, tests/test_acl.py, tests/test_offsets.py]
+  - id: cs_instruction_present
+    category: change_scope
+    description: Task instruction with the interface contract is present
+    weight: 6.25
+    path: instruction.md
+  - id: cs_reference_patch_present
+    category: change_scope
+    description: Reference patch artifact is present for scope comparison
+    weight: 6.25
+    path: solution/reference.patch
+  - id: st_style_scan
+    category: code_style
+    description: Broker modules carry type annotations and no debug output
+    weight: 5
+    command: "python3 checks/style_scan.py"
+  - id: st_spdx_scan
+    category: code_style
+    description: Imports stay inside the standard library with zero copyleft dependencies
+    weight: 5
+    command: "python3 checks/spdx_scan.py"
+  - id: st_provenance_present
+    category: code_style
+    description: Provenance and licensing statement is present
+    weight: 5
+    path: NOTICE_AND_PROVENANCE.md
+  - id: st_license_present
+    category: code_style
+    description: MIT license file is present at the package root
+    weight: 5
+    path: LICENSE

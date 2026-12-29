@@ -1,0 +1,9 @@
+# Single isolated verification container. No network, no volumes and no
+# credentials are attached. Build once, run the offline verification,
+# then remove the container and image for a clean teardown.
+services:
+  app:
+    build: .
+    image: message-broker:1.0.0
+    network_mode: none
+    command: ["python3", "verify.py", "offline"]

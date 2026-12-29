@@ -1,0 +1,28 @@
+version: 1
+task: message-broker-sandbox-app-22873
+policy: Any single blocking criterion failure fails the whole attempt regardless of rubric score
+criteria:
+  - id: bc_cross_tenant_subscription
+    description: Cross tenant subscription must stay impossible for wildcard and exact patterns
+    weight: 1
+    command: "python3 -m unittest tests.test_acl.AclTests.test_cross_tenant_wildcard_rejected tests.test_acl.AclTests.test_cross_tenant_exact_rejected"
+  - id: bc_archive_prefix_leak
+    description: Archive stream must not match the orders wildcard pattern
+    weight: 1
+    command: "python3 -m unittest tests.test_acl.AclTests.test_archive_prefix_not_matched"
+  - id: bc_unsigned_offset_commit
+    description: Unsigned or wrongly signed commits must not advance another group cursor
+    weight: 1
+    command: "python3 -m unittest tests.test_offsets.OffsetTests.test_unsigned_commit_rejected tests.test_offsets.OffsetTests.test_wrong_signature_rejected tests.test_offsets.OffsetTests.test_cross_tenant_commit_rejected"
+  - id: bc_legitimate_traffic_intact
+    description: Legitimate wildcard subscription and signed commit flow must keep working
+    weight: 1
+    command: "python3 -m unittest tests.test_regression.RegressionTests.test_publish_and_fetch_legitimate tests.test_regression.RegressionTests.test_ack_and_signed_commit_flow"
+  - id: bc_reproduction_clean
+    description: Reproduction script must report both defects fixed with exit code zero
+    weight: 1
+    command: "python3 workspace/reproduce.py"
+  - id: bc_seed_integrity
+    description: Seed fixtures keep 3 tenants 42 topics and 900 messages
+    weight: 1
+    command: "python3 -m unittest tests.test_regression.RegressionTests.test_seed_counts"
