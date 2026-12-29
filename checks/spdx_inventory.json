@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "name": "python base image",
+      "version": "3.12.7-slim-bookworm",
+      "spdx": "PSF-2.0"
+    },
+    {
+      "name": "python standard library",
+      "version": "3.12.7",
+      "spdx": "PSF-2.0"
+    },
+    {
+      "name": "message-broker-sandbox-app",
+      "version": "1.0.0",
+      "spdx": "MIT"
+    }
+  ],
+  "third_party_packages": [],
+  "copyleft_dependencies": [],
+  "package_imports": [
+    "__future__",
+    "apply_patch",
+    "ast",
+    "broker",
+    "dataclasses",
+    "hashlib",
+    "hmac",
+    "importlib",
+    "json",
+    "pathlib",
+    "random",
+    "re",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "tests",
+    "time",
+    "unittest"
+  ],
+  "problems": []
+}

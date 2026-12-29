@@ -1,0 +1,75 @@
+variant=control_acl_only patch=checks/controls/acl_only.patch
+command: python3 -m unittest discover -s tests -t .
+tests_run=33 failures=8 errors=0 exit_code=1
+command: python3 workspace/reproduce.py
+reproduce_exit_code=1
+command: python3 checks/benchmark.py
+benchmark_exit_code=1 output={"backlog_messages": 5000, "consumer_groups": 200, "elapsed_seconds": 0.0049, "fetched": 5000, "time_budget_seconds": 5.0, "unsigned_commit_rejected": false}
+rubric=12/16 score=0.7375
+blocking_triggered=['bc_unsigned_offset_commit', 'bc_reproduction_clean']
+changed_files=['workspace/broker/acl.py']
+passed=False expect_pass=False elapsed_seconds=1.077
+test output tail:
+
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.090s
+
+FAILED (failures=8)
+
+variant=control_offsets_only patch=checks/controls/offsets_only.patch
+command: python3 -m unittest discover -s tests -t .
+tests_run=33 failures=11 errors=0 exit_code=1
+command: python3 workspace/reproduce.py
+reproduce_exit_code=1
+command: python3 checks/benchmark.py
+benchmark_exit_code=1 output=AssertionError: fetched 5001 of 5000
+rubric=12/16 score=0.7375
+blocking_triggered=['bc_cross_tenant_subscription', 'bc_archive_prefix_leak', 'bc_reproduction_clean']
+changed_files=['workspace/broker/offsets.py']
+passed=False expect_pass=False elapsed_seconds=1.073
+test output tail:
+
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.087s
+
+FAILED (failures=11)
+
+variant=control_disable_wildcard patch=checks/controls/disable_wildcard.patch
+command: python3 -m unittest discover -s tests -t .
+tests_run=33 failures=8 errors=1 exit_code=1
+command: python3 workspace/reproduce.py
+reproduce_exit_code=0
+command: python3 checks/benchmark.py
+benchmark_exit_code=1 output=AssertionError: fetched 0 of 5000
+rubric=13/16 score=0.8125
+blocking_triggered=['bc_legitimate_traffic_intact']
+changed_files=['workspace/broker/acl.py', 'workspace/broker/offsets.py']
+passed=False expect_pass=False elapsed_seconds=1.099
+test output tail:
++ [1, 2]
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.097s
+
+FAILED (failures=8, errors=1)
+
+variant=control_reject_all_commits patch=checks/controls/reject_all_commits.patch
+command: python3 -m unittest discover -s tests -t .
+tests_run=33 failures=1 errors=7 exit_code=1
+command: python3 workspace/reproduce.py
+reproduce_exit_code=0
+command: python3 checks/benchmark.py
+benchmark_exit_code=1 output=PermissionError: all commits rejected
+rubric=13/16 score=0.8125
+blocking_triggered=['bc_legitimate_traffic_intact']
+changed_files=['workspace/broker/acl.py', 'workspace/broker/offsets.py']
+passed=False expect_pass=False elapsed_seconds=1.07
+test output tail:
+
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.086s
+
+FAILED (failures=1, errors=7)

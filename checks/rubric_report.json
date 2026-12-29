@@ -1,0 +1,247 @@
+{
+  "blocking_checks": [
+    {
+      "category": "blocking",
+      "evidence": [
+        "Ran 2 tests in 0.000s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "bc_cross_tenant_subscription",
+      "passed": true,
+      "weight": 1
+    },
+    {
+      "category": "blocking",
+      "evidence": [
+        "Ran 1 test in 0.000s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "bc_archive_prefix_leak",
+      "passed": true,
+      "weight": 1
+    },
+    {
+      "category": "blocking",
+      "evidence": [
+        "Ran 3 tests in 0.000s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "bc_unsigned_offset_commit",
+      "passed": true,
+      "weight": 1
+    },
+    {
+      "category": "blocking",
+      "evidence": [
+        "Ran 2 tests in 0.000s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "bc_legitimate_traffic_intact",
+      "passed": true,
+      "weight": 1
+    },
+    {
+      "category": "blocking",
+      "evidence": [
+        "cross_tenant_subscription=False",
+        "unsigned_offset_commit_accepted=False",
+        "defects_triggered=0"
+      ],
+      "exit_code": 0,
+      "id": "bc_reproduction_clean",
+      "passed": true,
+      "weight": 1
+    },
+    {
+      "category": "blocking",
+      "evidence": [
+        "Ran 1 test in 0.001s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "bc_seed_integrity",
+      "passed": true,
+      "weight": 1
+    }
+  ],
+  "blocking_triggered": [],
+  "passed": true,
+  "rubric_checks": [
+    {
+      "category": "code_quality",
+      "evidence": [
+        "Ran 12 tests in 0.000s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "cq_acl_segment_matching",
+      "passed": true,
+      "weight": 6.25
+    },
+    {
+      "category": "code_quality",
+      "evidence": [
+        "Ran 11 tests in 0.000s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "cq_signed_offsets",
+      "passed": true,
+      "weight": 6.25
+    },
+    {
+      "category": "code_quality",
+      "evidence": [
+        "Ran 10 tests in 0.093s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "cq_broker_regression",
+      "passed": true,
+      "weight": 6.25
+    },
+    {
+      "category": "code_quality",
+      "evidence": [
+        "{\"backlog_messages\": 5000, \"consumer_groups\": 200, \"elapsed_seconds\": 0.0064, \"fetched\": 5000, \"time_budget_seconds\": 5.0, \"unsigned_commit_rejected\": true}"
+      ],
+      "exit_code": 0,
+      "id": "cq_pressure_sample",
+      "passed": true,
+      "weight": 6.25
+    },
+    {
+      "category": "test_quality",
+      "evidence": [
+        "tests/test_acl.py"
+      ],
+      "id": "tq_acl_test_file",
+      "passed": true,
+      "weight": 7.5
+    },
+    {
+      "category": "test_quality",
+      "evidence": [
+        "tests/test_offsets.py"
+      ],
+      "id": "tq_offset_test_file",
+      "passed": true,
+      "weight": 7.5
+    },
+    {
+      "category": "test_quality",
+      "evidence": [
+        "Ran 2 tests in 0.000s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "tq_boundary_cases_run",
+      "passed": true,
+      "weight": 7.5
+    },
+    {
+      "category": "test_quality",
+      "evidence": [
+        "Ran 2 tests in 0.000s",
+        "",
+        "OK"
+      ],
+      "exit_code": 0,
+      "id": "tq_signature_cases_run",
+      "passed": true,
+      "weight": 7.5
+    },
+    {
+      "category": "change_scope",
+      "evidence": [
+        "workspace/broker/acl.py",
+        "workspace/broker/offsets.py"
+      ],
+      "id": "cs_allowed_patch_paths",
+      "passed": true,
+      "weight": 6.25
+    },
+    {
+      "category": "change_scope",
+      "evidence": [
+        "workspace/broker/acl.py",
+        "workspace/broker/offsets.py"
+      ],
+      "id": "cs_seed_and_tests_untouched",
+      "passed": true,
+      "weight": 6.25
+    },
+    {
+      "category": "change_scope",
+      "evidence": [
+        "instruction.md"
+      ],
+      "id": "cs_instruction_present",
+      "passed": true,
+      "weight": 6.25
+    },
+    {
+      "category": "change_scope",
+      "evidence": [
+        "solution/reference.patch"
+      ],
+      "id": "cs_reference_patch_present",
+      "passed": true,
+      "weight": 6.25
+    },
+    {
+      "category": "code_style",
+      "evidence": [
+        "style_problems=0 modules=2"
+      ],
+      "exit_code": 0,
+      "id": "st_style_scan",
+      "passed": true,
+      "weight": 5
+    },
+    {
+      "category": "code_style",
+      "evidence": [
+        "spdx_components=3 third_party=0 copyleft=0 problems=0"
+      ],
+      "exit_code": 0,
+      "id": "st_spdx_scan",
+      "passed": true,
+      "weight": 5
+    },
+    {
+      "category": "code_style",
+      "evidence": [
+        "NOTICE_AND_PROVENANCE.md"
+      ],
+      "id": "st_provenance_present",
+      "passed": true,
+      "weight": 5
+    },
+    {
+      "category": "code_style",
+      "evidence": [
+        "LICENSE"
+      ],
+      "id": "st_license_present",
+      "passed": true,
+      "weight": 5
+    }
+  ],
+  "rubric_passed": 16,
+  "rubric_score": 1.0,
+  "rubric_total": 16
+}

@@ -103,7 +103,7 @@ def grade_variant(name: str, patch_rel: str | None, expect_pass: bool) -> dict[s
             "tests_exit_code": tests.returncode,
             "reproduce_exit_code": reproduce.returncode,
             "benchmark_exit_code": benchmark.returncode,
-            "benchmark_output": (benchmark.stdout.strip() or benchmark.stderr.strip().splitlines()[-1] if benchmark.stderr.strip() else ""),
+            "benchmark_output": benchmark.stdout.strip() or (benchmark.stderr.strip().splitlines()[-1] if benchmark.stderr.strip() else ""),
             "rubric_passed": report["rubric_passed"],
             "rubric_total": report["rubric_total"],
             "rubric_score": report["rubric_score"],
