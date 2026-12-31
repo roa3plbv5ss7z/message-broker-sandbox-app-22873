@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from broker.http_api import serve
+from broker import serve
 
 if __name__ == "__main__":
     serve()

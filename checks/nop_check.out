@@ -8,11 +8,11 @@ benchmark_exit_code=1 output=
 rubric=9/16 score=0.5375
 blocking_triggered=['bc_cross_tenant_subscription', 'bc_archive_prefix_leak', 'bc_unsigned_offset_commit', 'bc_reproduction_clean']
 changed_files=[]
-passed=False expect_pass=False elapsed_seconds=1.597
+passed=False expect_pass=False elapsed_seconds=2.157
 test output tail:
 
 
 ----------------------------------------------------------------------
-Ran 35 tests in 0.151s
+Ran 35 tests in 0.229s
 
 FAILED (failures=18, skipped=2)

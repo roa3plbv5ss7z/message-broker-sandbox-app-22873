@@ -3,7 +3,7 @@
     {
       "category": "blocking",
       "evidence": [
-        "Ran 2 tests in 0.000s",
+        "Ran 2 tests in 0.001s",
         "",
         "OK"
       ],
@@ -39,7 +39,7 @@
     {
       "category": "blocking",
       "evidence": [
-        "Ran 2 tests in 0.000s",
+        "Ran 2 tests in 0.001s",
         "",
         "OK"
       ],
@@ -63,7 +63,7 @@
     {
       "category": "blocking",
       "evidence": [
-        "Ran 1 test in 0.000s",
+        "Ran 1 test in 0.001s",
         "",
         "OK"
       ],
@@ -103,7 +103,7 @@
     {
       "category": "code_quality",
       "evidence": [
-        "Ran 10 tests in 0.144s",
+        "Ran 10 tests in 0.203s",
         "",
         "OK"
       ],
@@ -115,7 +115,7 @@
     {
       "category": "code_quality",
       "evidence": [
-        "{\"backlog_messages\": 5000, \"consumer_groups\": 200, \"elapsed_seconds\": 0.0195, \"fetched\": 5000, \"time_budget_seconds\": 5.0, \"unsigned_commit_rejected\": true}"
+        "{\"backlog_messages\": 5000, \"consumer_groups\": 200, \"elapsed_seconds\": 0.0229, \"fetched\": 5000, \"time_budget_seconds\": 5.0, \"unsigned_commit_rejected\": true}"
       ],
       "exit_code": 0,
       "id": "cq_pressure_sample",

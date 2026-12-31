@@ -4,16 +4,16 @@ tests_run=35 failures=8 errors=0 exit_code=1
 command: python3 -B workspace/reproduce.py
 reproduce_exit_code=1
 command: python3 -B checks/benchmark.py
-benchmark_exit_code=1 output={"backlog_messages": 5000, "consumer_groups": 200, "elapsed_seconds": 0.0193, "fetched": 5000, "time_budget_seconds": 5.0, "unsigned_commit_rejected": false}
+benchmark_exit_code=1 output={"backlog_messages": 5000, "consumer_groups": 200, "elapsed_seconds": 0.0194, "fetched": 5000, "time_budget_seconds": 5.0, "unsigned_commit_rejected": false}
 rubric=12/16 score=0.7375
 blocking_triggered=['bc_unsigned_offset_commit', 'bc_reproduction_clean']
 changed_files=['workspace/broker/acl.py', 'workspace/broker/offsets.py']
-passed=False expect_pass=False elapsed_seconds=1.593
+passed=False expect_pass=False elapsed_seconds=2.127
 test output tail:
 
 
 ----------------------------------------------------------------------
-Ran 35 tests in 0.148s
+Ran 35 tests in 0.202s
 
 FAILED (failures=8, skipped=2)
 
@@ -27,12 +27,12 @@ benchmark_exit_code=1 output=
 rubric=12/16 score=0.7375
 blocking_triggered=['bc_cross_tenant_subscription', 'bc_archive_prefix_leak', 'bc_reproduction_clean']
 changed_files=['workspace/broker/acl.py', 'workspace/broker/offsets.py']
-passed=False expect_pass=False elapsed_seconds=1.595
+passed=False expect_pass=False elapsed_seconds=2.178
 test output tail:
 
 
 ----------------------------------------------------------------------
-Ran 35 tests in 0.147s
+Ran 35 tests in 0.212s
 
 FAILED (failures=11, skipped=2)
 
@@ -46,12 +46,12 @@ benchmark_exit_code=1 output=
 rubric=13/16 score=0.8125
 blocking_triggered=['bc_legitimate_traffic_intact']
 changed_files=['workspace/broker/acl.py', 'workspace/broker/offsets.py']
-passed=False expect_pass=False elapsed_seconds=1.613
+passed=False expect_pass=False elapsed_seconds=2.069
 test output tail:
 + [1, 2]
 
 ----------------------------------------------------------------------
-Ran 35 tests in 0.145s
+Ran 35 tests in 0.213s
 
 FAILED (failures=8, errors=1, skipped=2)
 
@@ -65,11 +65,11 @@ benchmark_exit_code=1 output=
 rubric=13/16 score=0.8125
 blocking_triggered=['bc_legitimate_traffic_intact']
 changed_files=['workspace/broker/acl.py', 'workspace/broker/offsets.py']
-passed=False expect_pass=False elapsed_seconds=1.602
+passed=False expect_pass=False elapsed_seconds=2.038
 test output tail:
 
 
 ----------------------------------------------------------------------
-Ran 35 tests in 0.145s
+Ran 35 tests in 0.204s
 
 FAILED (failures=1, errors=7, skipped=2)

@@ -4,14 +4,14 @@ tests_run=35 failures=0 errors=0 exit_code=0
 command: python3 -B workspace/reproduce.py
 reproduce_exit_code=0
 command: python3 -B checks/benchmark.py
-benchmark_exit_code=0 output={"backlog_messages": 5000, "consumer_groups": 200, "elapsed_seconds": 0.0199, "fetched": 5000, "time_budget_seconds": 5.0, "unsigned_commit_rejected": true}
+benchmark_exit_code=0 output={"backlog_messages": 5000, "consumer_groups": 200, "elapsed_seconds": 0.0202, "fetched": 5000, "time_budget_seconds": 5.0, "unsigned_commit_rejected": true}
 rubric=16/16 score=1.0
 blocking_triggered=[]
 changed_files=['workspace/broker/acl.py', 'workspace/broker/offsets.py']
-passed=True expect_pass=True elapsed_seconds=1.582
+passed=True expect_pass=True elapsed_seconds=2.128
 test output tail:
 ............ss.....................
 ----------------------------------------------------------------------
-Ran 35 tests in 0.145s
+Ran 35 tests in 0.203s
 
 OK (skipped=2)
