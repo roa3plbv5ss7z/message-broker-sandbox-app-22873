@@ -1,5 +1,5 @@
 compliance scan executed offline
-files_scanned=67
+files_scanned=71
 secret_pattern_hits=0
 banned_prose_files=0
 duplicate_files=0

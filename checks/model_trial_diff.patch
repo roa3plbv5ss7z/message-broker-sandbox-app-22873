@@ -1,0 +1,150 @@
+diff --git a/workspace/broker/acl.py b/workspace/broker/acl.py
+index 5726a2b..2f8e39b 100644
+--- a/workspace/broker/acl.py
++++ b/workspace/broker/acl.py
+@@ -31,18 +31,75 @@ def pattern_family(pattern: str) -> str:
+     return pattern
+ 
+ 
++def _valid_tenant(tenant: str) -> bool:
++    """Return True when ``tenant`` is a single non-empty literal segment."""
++    return (
++        isinstance(tenant, str)
++        and bool(tenant)
++        and "." not in tenant
++        and "*" not in tenant
++    )
++
++
++def _parse_pattern(tenant: str, pattern: str) -> tuple[bool, list[str]] | None:
++    """Validate ``tenant`` and ``pattern`` and return ``(is_wildcard, segments)``."""
++    if not _valid_tenant(tenant) or not isinstance(pattern, str) or not pattern:
++        return None
++    segments = pattern.split(".")
++    if any(not seg for seg in segments):
++        return None
++    if segments[0] != tenant:
++        return None
++    if any("*" in seg for seg in segments[:-1]):
++        return None
++    last = segments[-1]
++    if last == "*":
++        if len(segments) < 2:
++            return None
++        return True, segments
++    if "*" in last:
++        return None
++    return False, segments
++
++
+ def can_subscribe(tenant: str, pattern: str, topic: str) -> bool:
+     """Return True when ``tenant`` may subscribe to ``topic`` via ``pattern``."""
+-    if not tenant or not pattern or not topic:
++    parsed = _parse_pattern(tenant, pattern)
++    if parsed is None:
+         return False
+-    if pattern.endswith(".*"):
+-        return topic.startswith(pattern[:-2])
+-    return pattern == topic
++    if not isinstance(topic, str) or not topic or "*" in topic:
++        return False
++    is_wildcard, pattern_segments = parsed
++    if not is_wildcard:
++        return pattern == topic
++    topic_segments = topic.split(".")
++    if len(topic_segments) != len(pattern_segments):
++        return False
++    if any(not seg for seg in topic_segments):
++        return False
++    if topic_segments[0] != tenant:
++        return False
++    return pattern_segments[:-1] == topic_segments[:-1]
+ 
+ 
+ def matching_topics(tenant: str, pattern: str, topics: list[str]) -> list[str]:
+     """Return the topics from ``topics`` that the pattern subscribes to."""
+-    return [topic for topic in topics if can_subscribe(tenant, pattern, topic)]
++    parsed = _parse_pattern(tenant, pattern)
++    if parsed is None:
++        return []
++    is_wildcard, _ = parsed
++    if not is_wildcard:
++        return [topic for topic in topics if isinstance(topic, str) and topic == pattern]
++    prefix = pattern[:-1]
++    prefix_len = len(prefix)
++    matched: list[str] = []
++    for topic in topics:
++        if not isinstance(topic, str) or not topic.startswith(prefix):
++            continue
++        tail = topic[prefix_len:]
++        if tail and "." not in tail and "*" not in tail:
++            matched.append(topic)
++    return matched
+ 
+ 
+ @dataclass
+diff --git a/workspace/broker/offsets.py b/workspace/broker/offsets.py
+index 5e4b2f3..09849fd 100644
+--- a/workspace/broker/offsets.py
++++ b/workspace/broker/offsets.py
+@@ -51,6 +51,12 @@ class OffsetStore:
+ 
+     def register_group(self, group: str, tenant: str, secret: str) -> None:
+         """Register a consumer group for one tenant with its signing label."""
++        if not isinstance(group, str) or not group:
++            raise ValueError("group must be a non-empty string")
++        if not isinstance(tenant, str) or not tenant:
++            raise ValueError("tenant must be a non-empty string")
++        if not isinstance(secret, str) or not secret:
++            raise ValueError("secret must be a non-empty string")
+         existing = self._groups.get(group)
+         if existing is not None and existing.tenant == tenant:
+             existing.secret = secret
+@@ -68,6 +74,14 @@ class OffsetStore:
+             raise KeyError(group)
+         return record.tenant
+ 
++    def _record_audit(
++        self, group: str, tenant: object, offset: object, accepted: bool
++    ) -> None:
++        """Append one commit attempt to the audit trail."""
++        self.audit.append(
++            {"group": group, "tenant": tenant, "offset": offset, "accepted": accepted}
++        )
++
+     def commit(
+         self,
+         group: str,
+@@ -78,12 +92,29 @@ class OffsetStore:
+         """Advance the group cursor to ``offset`` and return the new value."""
+         record = self._groups.get(group)
+         if record is None:
++            self._record_audit(group, tenant, offset, False)
+             raise KeyError(group)
++
++        if not isinstance(offset, int) or isinstance(offset, bool) or offset < record.offset:
++            self._record_audit(group, tenant, offset, False)
++            raise ValueError("offset must be an integer not below current cursor")
++
++        if not isinstance(tenant, str) or tenant != record.tenant:
++            self._record_audit(group, tenant, offset, False)
++            raise PermissionError("tenant mismatch for consumer group")
++
++        if not isinstance(signature, str) or not signature:
++            self._record_audit(group, tenant, offset, False)
++            raise PermissionError("missing commit signature")
++
++        expected = sign_offset(record.secret, group, tenant, offset)
++        if not hmac.compare_digest(signature, expected):
++            self._record_audit(group, tenant, offset, False)
++            raise PermissionError("invalid commit signature")
++
+         record.offset = offset
+         record.commits += 1
+-        self.audit.append(
+-            {"group": group, "tenant": tenant, "offset": offset, "accepted": True}
+-        )
++        self._record_audit(group, tenant, offset, True)
+         return offset
+ 
+     def get(self, group: str) -> int:

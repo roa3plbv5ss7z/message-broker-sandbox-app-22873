@@ -1,0 +1,64 @@
+# Live Docker Verification Proof (#22873 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'broker', 'entries': ['acl', 'audit', 'broker', 'config', 'delivery', 'errors', 'groups', 'http_api', 'messages', 'metrics', 'offsets', 'redis_store', 'routing', 'storage', 'topics'], 'total_modules': 15, 'reachable_count': 15, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.379
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+h (test_regression.RegressionTests.test_reproduce_script_clean_after_patch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/verify_tests/test_regression.py", line 89, in test_reproduce_script_clean_after_patch
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+AssertionError: 1 != 0 : archive_prefix_leak=True
+cross_tenant_subscription=True
+unsigned_offset_commit_accepted=True
+defects_triggered=3
+
+
+----------------------------------------------------------------------
+Ran 35 tests in 1.434s
+
+FAILED (failures=19)
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+N/A
+- live_redis_proof:
+4
+total_commands_processed:28
+keyspace_hits:4
+keyspace_misses:1
+- tail:
+completes (test_regression.RegressionTests.test_pressure_sample_completes) ... ok
+test_publish_and_fetch_legitimate (test_regression.RegressionTests.test_publish_and_fetch_legitimate) ... ok
+test_reproduce_script_clean_after_patch (test_regression.RegressionTests.test_reproduce_script_clean_after_patch) ... ok
+test_seed_counts (test_regression.RegressionTests.test_seed_counts) ... ok
+test_seed_topics_cover_three_tenants (test_regression.RegressionTests.test_seed_topics_cover_three_tenants) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 2.201s
+
+OK
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+completes (test_regression.RegressionTests.test_pressure_sample_completes) ... ok
+test_publish_and_fetch_legitimate (test_regression.RegressionTests.test_publish_and_fetch_legitimate) ... ok
+test_reproduce_script_clean_after_patch (test_regression.RegressionTests.test_reproduce_script_clean_after_patch) ... ok
+test_seed_counts (test_regression.RegressionTests.test_seed_counts) ... ok
+test_seed_topics_cover_three_tenants (test_regression.RegressionTests.test_seed_topics_cover_three_tenants) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 1.765s
+
+OK
