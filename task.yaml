@@ -3,8 +3,8 @@ title: "Message broker tenant isolation and signed offset commit patching"
 category: B6
 difficulty: expert
 stack:
-  app: "Python 3.12.7 standard library only"
-  runtime: "python:3.12.7-slim-bookworm"
+  app: "Python 3.12.7 with redis 5.2.1 driver"
+  runtime: "python:3.12.7-slim-bookworm plus redis:7.2.4-alpine"
 seed: 22873
 fixtures: {tenants: 3, topics: 42, messages: 900}
 time_limit_hours: 56

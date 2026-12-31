@@ -2,7 +2,7 @@
 
 Grades the baseline, both solutions and four controls in temporary
 copies, then checks seed integrity, SPDX hygiene, code style, the
-trial record and the checksum manifest. Prints one JSON summary and
+source depth, compliance scan and the checksum manifest. Prints one JSON summary and
 exits zero only when every expectation holds. Nothing in the package
 is rewritten, so the delivered logs and manifest stay valid.
 """
@@ -46,7 +46,10 @@ REQUIRED_FILES = [
     "checks/anti_cheat_controls.out",
     "checks/rubric_report.json",
     "checks/spdx_inventory.json",
-    "checks/model_trial_report.md",
+    "checks/source_stats.txt",
+    "checks/compliance_scan.txt",
+    "tests/test_live_integration.py",
+    "requirements.lock",
     "checks/checksums.sha256",
 ]
 
@@ -103,13 +106,16 @@ def main(argv: list[str]) -> int:
         print(json.dumps({"ok": False, "error": "usage: verify.py offline"}))
         return 2
     missing = [rel for rel in REQUIRED_FILES if not (ROOT / rel).is_file()]
-    matrix = run([sys.executable, "checks/run_matrix.py"])
+    matrix = run([sys.executable, "-B", "checks/run_matrix.py"])
     try:
         variants = json.loads(matrix.stdout)["variants"]
     except (ValueError, KeyError):
         variants = []
-    spdx = run([sys.executable, "checks/spdx_scan.py"])
-    style = run([sys.executable, "checks/style_scan.py"])
+    spdx = run([sys.executable, "-B", "checks/spdx_scan.py"])
+    source = run([sys.executable, "-B", "checks/source_stats.py"])
+    compliance = run([sys.executable, "-B", "checks/compliance_scan.py",
+                      "--out-dir", "/tmp"])
+    style = run([sys.executable, "-B", "checks/style_scan.py"])
     manifest_ok, manifest_entries = manifest_matches()
     summary = {
         "ok": False,
@@ -131,6 +137,8 @@ def main(argv: list[str]) -> int:
         ],
         "spdx_exit_code": spdx.returncode,
         "style_exit_code": style.returncode,
+        "source_exit_code": source.returncode,
+        "compliance_exit_code": compliance.returncode,
         "seed_regeneration_matches": seed_regeneration_matches(),
         "manifest_ok": manifest_ok,
         "manifest_entries": manifest_entries,
@@ -140,6 +148,8 @@ def main(argv: list[str]) -> int:
         and matrix.returncode == 0
         and spdx.returncode == 0
         and style.returncode == 0
+        and source.returncode == 0
+        and compliance.returncode == 0
         and bool(summary["seed_regeneration_matches"])
         and manifest_ok
     )

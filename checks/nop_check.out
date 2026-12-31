@@ -1,18 +1,18 @@
-variant=nop patch=None
-command: python3 -m unittest discover -s tests -t .
-tests_run=33 failures=18 errors=0 exit_code=1
-command: python3 workspace/reproduce.py
+variant=nop mode=none
+command: python3 -B -m unittest discover -s tests -t .
+tests_run=35 failures=18 errors=0 exit_code=1
+command: python3 -B workspace/reproduce.py
 reproduce_exit_code=1
-command: python3 checks/benchmark.py
-benchmark_exit_code=1 output=AssertionError: fetched 5001 of 5000
+command: python3 -B checks/benchmark.py
+benchmark_exit_code=1 output=
 rubric=9/16 score=0.5375
 blocking_triggered=['bc_cross_tenant_subscription', 'bc_archive_prefix_leak', 'bc_unsigned_offset_commit', 'bc_reproduction_clean']
 changed_files=[]
-passed=False expect_pass=False elapsed_seconds=1.184
+passed=False expect_pass=False elapsed_seconds=1.597
 test output tail:
 
 
 ----------------------------------------------------------------------
-Ran 33 tests in 0.090s
+Ran 35 tests in 0.151s
 
-FAILED (failures=18)
+FAILED (failures=18, skipped=2)

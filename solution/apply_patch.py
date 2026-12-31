@@ -85,11 +85,18 @@ def apply_patch(root: pathlib.Path, patch_text: str) -> list[str]:
 
 def main(argv: list[str]) -> int:
     """Apply the patch file named on the command line."""
-    if len(argv) != 2:
-        print("usage: apply_patch.py <patch-file>")
-        return 2
     root = pathlib.Path(__file__).resolve().parent.parent
-    patch_file = pathlib.Path(argv[1])
+    args = list(argv[1:])
+    if args[:1] == ["--root"]:
+        if len(args) != 3:
+            print("usage: apply_patch.py [--root DIR] <patch-file>")
+            return 2
+        root = pathlib.Path(args[1]).resolve()
+        args = args[2:]
+    if len(args) != 1:
+        print("usage: apply_patch.py [--root DIR] <patch-file>")
+        return 2
+    patch_file = pathlib.Path(args[0])
     if not patch_file.is_absolute():
         patch_file = root / patch_file
     changed = apply_patch(root, patch_file.read_text(encoding="utf-8"))

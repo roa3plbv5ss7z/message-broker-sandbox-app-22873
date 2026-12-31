@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import unittest
 
-from tests import helpers  # noqa: F401
+try:
+    from tests import helpers  # noqa: F401
+except ImportError:
+    import helpers  # noqa: F401
 from broker.offsets import OffsetStore, sign_offset
 
 SECRET_A = "synthetic-label-a"

@@ -63,7 +63,7 @@
     {
       "category": "blocking",
       "evidence": [
-        "Ran 1 test in 0.001s",
+        "Ran 1 test in 0.000s",
         "",
         "OK"
       ],
@@ -91,7 +91,7 @@
     {
       "category": "code_quality",
       "evidence": [
-        "Ran 11 tests in 0.000s",
+        "Ran 11 tests in 0.001s",
         "",
         "OK"
       ],
@@ -103,7 +103,7 @@
     {
       "category": "code_quality",
       "evidence": [
-        "Ran 10 tests in 0.093s",
+        "Ran 10 tests in 0.144s",
         "",
         "OK"
       ],
@@ -115,7 +115,7 @@
     {
       "category": "code_quality",
       "evidence": [
-        "{\"backlog_messages\": 5000, \"consumer_groups\": 200, \"elapsed_seconds\": 0.0064, \"fetched\": 5000, \"time_budget_seconds\": 5.0, \"unsigned_commit_rejected\": true}"
+        "{\"backlog_messages\": 5000, \"consumer_groups\": 200, \"elapsed_seconds\": 0.0195, \"fetched\": 5000, \"time_budget_seconds\": 5.0, \"unsigned_commit_rejected\": true}"
       ],
       "exit_code": 0,
       "id": "cq_pressure_sample",
@@ -205,7 +205,7 @@
     {
       "category": "code_style",
       "evidence": [
-        "style_problems=0 modules=2"
+        "style_problems=0 modules=16"
       ],
       "exit_code": 0,
       "id": "st_style_scan",
@@ -215,7 +215,7 @@
     {
       "category": "code_style",
       "evidence": [
-        "spdx_components=3 third_party=0 copyleft=0 problems=0"
+        "spdx_components=5 third_party=1 copyleft=0 problems=0"
       ],
       "exit_code": 0,
       "id": "st_spdx_scan",

@@ -2,8 +2,12 @@
 
 ## 场景
 
-`workspace/broker/` 是一个仅用 Python 标准库实现的多租户订单消息
-中间件，包含主题路由、消费组位点、确认回执与死信转移。主题形如
+`workspace/broker/` 是一个多租户订单消息中间件，包含主题路由、
+消费组位点、确认回执、死信转移、指标与审计。服务层通过
+`workspace/server.py` 提供 HTTP 接口，发布与位点提交会镜像到
+Redis（驱动 redis 5.2.1，镜像 redis:7.2.4-alpine）。Compose 含
+cache、api、solve、verify 四个服务，位于内部网络，api 只读挂载
+workspace，verify 对真实 api 与 cache 跑活体测试。主题形如
 `tenant-a.orders.created`，第一段是租户标识，其后是业务段。消费组
 按组保存位点，合法的确认回执推进本组游标。
 
@@ -61,7 +65,7 @@
 
 只允许修改 `workspace/broker/acl.py` 与
 `workspace/broker/offsets.py` 两个文件。公开函数签名保持不变，
-种子数据、测试与判分文件不得改动。补丁中不得引入网络调用、
+种子数据、测试与判分文件不得改动。补丁中不得引入新的网络调用、
 第三方包或真实凭证，签名材料只使用本地合成值。
 
 ## 规模与性能
@@ -73,7 +77,7 @@
 
 ## 自检方式
 
-在仓库根目录运行 `python3 workspace/reproduce.py`，修复前退出码
+在仓库根目录运行 `python3 -B workspace/reproduce.py`，修复前退出码
 为 1 并打印两个缺陷的触发证据，修复后退出码为 0。运行
-`python3 workspace/run_demo.py` 应始终退出码为 0，它走合法流量
+`python3 -B workspace/run_demo.py` 应始终退出码为 0，它走合法流量
 路径，证明补丁没有误伤正常订阅与确认回执。

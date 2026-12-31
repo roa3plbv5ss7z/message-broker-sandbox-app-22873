@@ -1,4 +1,4 @@
-"""Code style gate for the two patchable broker modules.
+"""Code style gate for the broker package modules.
 
 Checks type annotations on public functions, absence of debug output
 and leftover markers, and a 100 column line limit. The same rules hold
@@ -12,7 +12,9 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["workspace/broker/acl.py", "workspace/broker/offsets.py"]
+MODULES = sorted(
+    path.relative_to(ROOT).as_posix()
+    for path in (ROOT / "workspace" / "broker").glob("*.py"))
 MAX_LINE = 100
 
 
@@ -35,7 +37,7 @@ def scan() -> list[str]:
                 if node.returns is None:
                     problems.append(f"{rel}:{node.lineno} {node.name} lacks return type")
                 for arg in node.args.args:
-                    if arg.arg != "self" and arg.annotation is None:
+                    if arg.arg not in ("self", "cls") and arg.annotation is None:
                         problems.append(
                             f"{rel}:{node.lineno} {node.name} argument {arg.arg} untyped"
                         )

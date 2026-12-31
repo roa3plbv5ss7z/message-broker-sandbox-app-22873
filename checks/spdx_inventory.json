@@ -11,33 +11,55 @@
       "spdx": "PSF-2.0"
     },
     {
+      "name": "redis driver",
+      "version": "5.2.1",
+      "spdx": "MIT"
+    },
+    {
+      "name": "redis image",
+      "version": "7.2.4-alpine",
+      "spdx": "BSD-3-Clause"
+    },
+    {
       "name": "message-broker-sandbox-app",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "spdx": "MIT"
     }
   ],
-  "third_party_packages": [],
+  "third_party_packages": [
+    "redis==5.2.1"
+  ],
   "copyleft_dependencies": [],
   "package_imports": [
     "__future__",
     "apply_patch",
+    "argparse",
     "ast",
     "broker",
     "dataclasses",
     "hashlib",
+    "helpers",
     "hmac",
+    "http",
     "importlib",
+    "itertools",
     "json",
+    "os",
     "pathlib",
     "random",
     "re",
+    "redis",
     "shutil",
+    "signal",
     "subprocess",
     "sys",
     "tempfile",
     "tests",
     "time",
-    "unittest"
+    "typing",
+    "unittest",
+    "urllib",
+    "uuid"
   ],
   "problems": []
 }

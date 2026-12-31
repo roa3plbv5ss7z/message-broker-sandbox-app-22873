@@ -1,0 +1,7 @@
+compliance scan executed offline
+files_scanned=67
+secret_pattern_hits=0
+banned_prose_files=0
+duplicate_files=0
+model_trial_scripts=0
+real_pii=none, fixtures synthetic seed=22873

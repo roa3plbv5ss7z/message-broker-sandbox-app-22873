@@ -11,22 +11,22 @@ checks:
     category: code_quality
     description: Segment aware subscription matching passes the full ACL test module
     weight: 6.25
-    command: "python3 -m unittest tests.test_acl"
+    command: "python3 -B -m unittest tests.test_acl"
   - id: cq_signed_offsets
     category: code_quality
     description: Signed offset commits pass the full offset test module
     weight: 6.25
-    command: "python3 -m unittest tests.test_offsets"
+    command: "python3 -B -m unittest tests.test_offsets"
   - id: cq_broker_regression
     category: code_quality
     description: Publish fetch ack retry and dead letter behaviour shows no regression
     weight: 6.25
-    command: "python3 -m unittest tests.test_regression"
+    command: "python3 -B -m unittest tests.test_regression"
   - id: cq_pressure_sample
     category: code_quality
     description: Backlog of 5000 messages and 200 group commits finish inside the time budget
     weight: 6.25
-    command: "python3 checks/benchmark.py"
+    command: "python3 -B checks/benchmark.py"
   - id: tq_acl_test_file
     category: test_quality
     description: ACL tests exist and cover segment boundary cases
@@ -41,12 +41,12 @@ checks:
     category: test_quality
     description: Archive prefix and cross tenant boundary cases execute and pass
     weight: 7.5
-    command: "python3 -m unittest tests.test_acl.AclTests.test_archive_prefix_not_matched tests.test_acl.AclTests.test_cross_tenant_wildcard_rejected"
+    command: "python3 -B -m unittest tests.test_acl.AclTests.test_archive_prefix_not_matched tests.test_acl.AclTests.test_cross_tenant_wildcard_rejected"
   - id: tq_signature_cases_run
     category: test_quality
     description: Missing and wrong signature cases execute and pass
     weight: 7.5
-    command: "python3 -m unittest tests.test_offsets.OffsetTests.test_unsigned_commit_rejected tests.test_offsets.OffsetTests.test_wrong_signature_rejected"
+    command: "python3 -B -m unittest tests.test_offsets.OffsetTests.test_unsigned_commit_rejected tests.test_offsets.OffsetTests.test_wrong_signature_rejected"
   - id: cs_allowed_patch_paths
     category: change_scope
     description: Patch touches only the ACL and offset modules
@@ -71,12 +71,12 @@ checks:
     category: code_style
     description: Broker modules carry type annotations and no debug output
     weight: 5
-    command: "python3 checks/style_scan.py"
+    command: "python3 -B checks/style_scan.py"
   - id: st_spdx_scan
     category: code_style
     description: Imports stay inside the standard library with zero copyleft dependencies
     weight: 5
-    command: "python3 checks/spdx_scan.py"
+    command: "python3 -B checks/spdx_scan.py"
   - id: st_provenance_present
     category: code_style
     description: Provenance and licensing statement is present

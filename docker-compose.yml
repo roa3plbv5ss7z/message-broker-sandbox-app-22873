@@ -1,9 +1,65 @@
-# Single isolated verification container. No network, no volumes and no
-# credentials are attached. Build once, run the offline verification,
-# then remove the container and image for a clean teardown.
 services:
-  app:
-    build: .
-    image: message-broker:1.0.0
-    network_mode: none
-    command: ["python3", "verify.py", "offline"]
+  cache:
+    image: redis:7.2.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    networks: [backend]
+  api:
+    build:
+      context: .
+      target: runner
+    image: message-broker:3.0.0
+    environment:
+      PORT: "3200"
+      REDIS_URL: redis://cache:6379/0
+    volumes:
+      - ./workspace:/app/workspace:ro
+    depends_on:
+      cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-B", "workspace/scripts/healthcheck.py"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    networks: [backend]
+  solve:
+    profiles: ["solve"]
+    build:
+      context: .
+      target: verify
+    image: message-broker:3.0.0-verify
+    environment:
+      ALT: "${ALT:-0}"
+    volumes:
+      - ./workspace:/app/workspace
+      - ./solution:/solution:ro
+    command: ["sh", "/solution/solve.sh", "/app"]
+    networks: [backend]
+  verify:
+    profiles: ["verify"]
+    build:
+      context: .
+      target: verify
+    image: message-broker:3.0.0-verify
+    environment:
+      APP_DIR: /app/workspace
+      API_BASE_URL: http://api:3200
+      REDIS_URL: redis://cache:6379/0
+      REQUIRE_LIVE_INFRA: "1"
+    volumes:
+      - ./workspace:/app/workspace:ro
+      - ./tests:/verify_tests:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    networks: [backend]
+networks:
+  backend:
+    internal: true

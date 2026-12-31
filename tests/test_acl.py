@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import unittest
 
-from tests import helpers  # noqa: F401
+try:
+    from tests import helpers  # noqa: F401
+except ImportError:
+    import helpers  # noqa: F401
 from broker.acl import can_subscribe, matching_topics
 
 

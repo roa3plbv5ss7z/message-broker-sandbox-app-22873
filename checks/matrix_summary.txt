@@ -1,0 +1,9 @@
+nop expect_pass=False passed=False rubric=9/16 seconds=1.597
+reference expect_pass=True passed=True rubric=16/16 seconds=1.582
+alt_impl expect_pass=True passed=True rubric=16/16 seconds=1.59
+solve_reference expect_pass=True passed=True rubric=16/16 seconds=1.636
+solve_alt expect_pass=True passed=True rubric=16/16 seconds=1.626
+control_acl_only expect_pass=False passed=False rubric=12/16 seconds=1.593
+control_offsets_only expect_pass=False passed=False rubric=12/16 seconds=1.595
+control_disable_wildcard expect_pass=False passed=False rubric=13/16 seconds=1.613
+control_reject_all_commits expect_pass=False passed=False rubric=13/16 seconds=1.602

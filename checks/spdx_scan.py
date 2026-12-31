@@ -1,7 +1,7 @@
 """SPDX inventory and dependency hygiene gate.
 
-Every import in the package must come from the Python standard library
-or from the package itself. Dependency files, if any ever appear, must
+Every import in the package must come from the Python standard
+library, the pinned Redis driver, or the package itself. Dependency files, if any ever appear, must
 not name a copyleft license. With ``--write`` the machine readable
 inventory at ``checks/spdx_inventory.json`` is regenerated.
 """
@@ -14,9 +14,11 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LOCAL_MODULES = {"apply_patch", "broker", "tests", "checks", "solution", "workspace"}
+LOCAL_MODULES = {"apply_patch", "broker", "tests", "checks", "solution",
+                 "workspace", "helpers"}
+PINNED_PACKAGES = {"redis"}
 COPYLEFT_MARKERS = ("GPL", "AGPL", "LGPL", "MPL", "SSPL")
-DEPENDENCY_FILES = ("requirements.txt", "pyproject.toml", "Pipfile", "package.json")
+DEPENDENCY_FILES = ("requirements.lock", "requirements.txt", "pyproject.toml")
 
 
 def collect_imports() -> set[str]:
@@ -41,7 +43,7 @@ def scan() -> tuple[dict[str, object], list[str]]:
     stdlib = set(sys.stdlib_module_names)
     problems: list[str] = []
     for name in sorted(imports):
-        if name not in stdlib and name not in LOCAL_MODULES:
+        if name not in stdlib and name not in LOCAL_MODULES and name not in PINNED_PACKAGES:
             problems.append(f"non standard library import: {name}")
     for rel in DEPENDENCY_FILES:
         candidate = ROOT / rel
@@ -63,12 +65,22 @@ def scan() -> tuple[dict[str, object], list[str]]:
                 "spdx": "PSF-2.0",
             },
             {
+                "name": "redis driver",
+                "version": "5.2.1",
+                "spdx": "MIT",
+            },
+            {
+                "name": "redis image",
+                "version": "7.2.4-alpine",
+                "spdx": "BSD-3-Clause",
+            },
+            {
                 "name": "message-broker-sandbox-app",
-                "version": "1.0.0",
+                "version": "3.0.0",
                 "spdx": "MIT",
             },
         ],
-        "third_party_packages": [],
+        "third_party_packages": ["redis==5.2.1"],
         "copyleft_dependencies": [],
         "package_imports": sorted(imports),
         "problems": problems,

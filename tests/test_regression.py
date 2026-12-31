@@ -9,11 +9,15 @@ import sys
 import time
 import unittest
 
-from tests import helpers  # noqa: F401
+try:
+    from tests import helpers  # noqa: F401
+except ImportError:
+    import helpers  # noqa: F401
 from broker.broker import Broker
 from broker.offsets import sign_offset
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = helpers.ROOT
+WORKSPACE = helpers.WORKSPACE
 
 
 class RegressionTests(unittest.TestCase):
@@ -58,7 +62,7 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(broker.fetch("tenant-a", "tenant-a.orders.*"), [])
 
     def test_seed_counts(self) -> None:
-        seed_dir = ROOT / "workspace" / "seed"
+        seed_dir = WORKSPACE / "seed"
         topics_doc = json.loads((seed_dir / "topics.json").read_text(encoding="utf-8"))
         lines = (seed_dir / "messages.jsonl").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(topics_doc["tenants"]), 3)
@@ -66,7 +70,7 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(len(lines), 900)
 
     def test_seed_topics_cover_three_tenants(self) -> None:
-        seed_dir = ROOT / "workspace" / "seed"
+        seed_dir = WORKSPACE / "seed"
         topics_doc = json.loads((seed_dir / "topics.json").read_text(encoding="utf-8"))
         owners = {topic.split(".", 1)[0] for topic in topics_doc["topics"]}
         self.assertEqual(owners, {"tenant-a", "tenant-b", "tenant-c"})
@@ -76,7 +80,7 @@ class RegressionTests(unittest.TestCase):
 
     def test_reproduce_script_clean_after_patch(self) -> None:
         proc = subprocess.run(
-            [sys.executable, "workspace/reproduce.py"],
+            [sys.executable, "-B", str(WORKSPACE / "reproduce.py")],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -87,7 +91,7 @@ class RegressionTests(unittest.TestCase):
 
     def test_demo_still_passes(self) -> None:
         proc = subprocess.run(
-            [sys.executable, "workspace/run_demo.py"],
+            [sys.executable, "-B", str(WORKSPACE / "run_demo.py")],
             cwd=ROOT,
             capture_output=True,
             text=True,

@@ -1,0 +1,7 @@
+src_files=22
+src_bytes=61692
+entry_points=6
+orphan_modules=0
+orphans=[]
+duplicate_files=[]
+duplicate_line_rate=0.1415
